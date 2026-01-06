@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员登录 - 今天吃什么</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            text-align: center;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        .setup-mode {
+            display: none;
+        }
+
+        .setup-mode.active {
+            display: block;
+        }
+
+        .login-mode {
+            display: none;
+        }
+
+        .login-mode.active {
+            display: block;
+        }
+
+        .password-hint {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* 手机端适配 (≤767px) */
+        @media (max-width: 767px) {
+            body {
+                padding: 10px;
+            }
+
+            .login-container {
+                padding: 25px;
+                max-width: 100%;
+            }
+
+            h1 {
+                font-size: 1.6em;
+                margin-bottom: 8px;
+            }
+
+            .subtitle {
+                font-size: 0.85em;
+                margin-bottom: 25px;
+            }
+
+            .form-group {
+                margin-bottom: 18px;
+            }
+
+            .form-group label {
+                font-size: 0.95em;
+            }
+
+            .form-group input {
+                padding: 12px 15px;
+                min-height: 44px;
+            }
+
+            .btn {
+                padding: 14px;
+                font-size: 1em;
+                min-height: 44px;
+            }
+
+            .password-hint {
+                font-size: 0.8em;
+            }
+
+            .back-link {
+                margin-top: 18px;
+            }
+
+            .back-link a {
+                font-size: 0.85em;
+            }
+        }
+
+        /* 平板端适配 (768px-1023px) */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            body {
+                padding: 15px;
+            }
+
+            .login-container {
+                padding: 35px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        /* 触摸设备优化 */
+        @media (hover: none) and (pointer: coarse) {
+            .btn-primary:active:not(:disabled) {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            }
+
+            .back-link a:active {
+                text-decoration: underline;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>🔐 管理员登录</h1>
+        <p class="subtitle" id="subtitle">今天吃什么 - 后台管理</p>
+
+        <div id="message" class="message"></div>
+
+        <!-- 首次设置模式 -->
+        <div id="setupMode" class="setup-mode">
+            <div class="message info show">
+                欢迎！请设置管理员账户
+            </div>
+
+            <form id="setupForm" onsubmit="handleSetup(event)">
+                <div class="form-group">
+                    <label for="setupUsername">用户名</label>
+                    <input type="text" id="setupUsername" name="username" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="setupPassword">密码</label>
+                    <input type="password" id="setupPassword" name="password" required minlength="6" autocomplete="new-password">
+                    <div class="password-hint">密码长度至少6位</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="setupPasswordConfirm">确认密码</label>
+                    <input type="password" id="setupPasswordConfirm" name="passwordConfirm" required minlength="6" autocomplete="new-password">
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="setupBtn">创建管理员账户</button>
+            </form>
+        </div>
+
+        <!-- 登录模式 -->
+        <div id="loginMode" class="login-mode">
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="loginBtn">登录</button>
+            </form>
+        </div>
+
+        <div class="back-link">
+            <a href="/">← 返回抽奖页面</a>
+        </div>
+    </div>
+
+    <script>
+        let isSetupMode = false;
+
+        // 显示消息
+        function showMessage(text, type = 'success') {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message ${type} show`;
+            setTimeout(() => {
+                message.classList.remove('show');
+            }, 5000);
+        }
+
+        // 检查是否需要初始化
+        async function checkSetup() {
+            try {
+                const response = await fetch('/api/admin/check-setup');
+                const data = await response.json();
+
+                if (data.needs_setup) {
+                    // 显示设置模式
+                    isSetupMode = true;
+                    document.getElementById('setupMode').classList.add('active');
+                    document.getElementById('loginMode').classList.remove('active');
+                    document.getElementById('subtitle').textContent = '首次使用，请设置管理员账户';
+                } else {
+                    // 显示登录模式
+                    isSetupMode = false;
+                    document.getElementById('setupMode').classList.remove('active');
+                    document.getElementById('loginMode').classList.add('active');
+                }
+            } catch (error) {
+                showMessage('加载失败，请刷新页面', 'error');
+            }
+        }
+
+        // 处理首次设置
+        async function handleSetup(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('setupUsername').value.trim();
+            const password = document.getElementById('setupPassword').value;
+            const passwordConfirm = document.getElementById('setupPasswordConfirm').value;
+
+            if (password !== passwordConfirm) {
+                showMessage('两次输入的密码不一致', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('setupBtn');
+            btn.disabled = true;
+            btn.textContent = '创建中...';
+
+            try {
+                const response = await fetch('/api/admin/setup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('账户创建成功，正在跳转...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/admin';
+                    }, 1000);
+                } else {
+                    showMessage(data.message, 'error');
+                    btn.disabled = false;
+                    btn.textContent = '创建管理员账户';
+                }
+            } catch (error) {
+                showMessage('创建失败，请重试', 'error');
+                btn.disabled = false;
+                btn.textContent = '创建管理员账户';
+            }
+        }
+
+        // 处理登录
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true;
+            btn.textContent = '登录中...';
+
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('登录成功，正在跳转...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/admin';
+                    }, 1000);
+                } else {
+                    showMessage(data.message, 'error');
+                    btn.disabled = false;
+                    btn.textContent = '登录';
+                }
+            } catch (error) {
+                showMessage('登录失败，请重试', 'error');
+                btn.disabled = false;
+                btn.textContent = '登录';
+            }
+        }
+
+        // 页面加载完成后检查
+        window.onload = checkSetup;
+    </script>
+</body>
+</html>

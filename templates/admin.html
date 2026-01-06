@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台管理 - 今天吃什么</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav {
+            text-align: center;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav a, .nav button {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .nav a:hover, .nav button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .panel {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .panel h2 {
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .food-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .food-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+
+        .food-item:hover {
+            border-color: #667eea;
+            background: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .food-item.editing {
+            background: #fff3cd;
+            cursor: default;
+            z-index: 100;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            grid-column: 1 / -1;
+        }
+
+        .food-item.editing:hover {
+            transform: none;
+        }
+
+        .food-name {
+            flex: 1;
+            font-size: 1.1em;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .food-item input {
+            border: 2px solid #667eea;
+            background: white;
+            font-size: 1em;
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+
+        .food-item input:focus {
+            outline: none;
+            border-color: #5568d3;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .food-item .actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 0.85em;
+        }
+
+        .add-food-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .add-food-form input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .add-food-form input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .history-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .history-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .date-group {
+            margin-bottom: 20px;
+        }
+
+        .date-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .date-header h3 {
+            margin: 0;
+        }
+
+        .message {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .hint-text {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #333;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* 手机端适配 (≤767px) */
+        @media (max-width: 767px) {
+            body {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 20px;
+            }
+
+            .nav {
+                flex-direction: column;
+                gap: 10px;
+                align-items: stretch;
+            }
+
+            .nav > div {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .nav a, .nav button {
+                width: 100%;
+                text-align: center;
+            }
+
+            .panel {
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+
+            .panel h2 {
+                font-size: 1.3em;
+                margin-bottom: 15px;
+            }
+
+            .food-list {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .add-food-form {
+                flex-direction: column;
+            }
+
+            /* 历史记录表格转卡片布局 */
+            .history-table,
+            .history-table thead,
+            .history-table tbody,
+            .history-table tr,
+            .history-table th,
+            .history-table td {
+                display: block;
+            }
+
+            .history-table thead {
+                display: none;
+            }
+
+            .history-table tr {
+                margin-bottom: 15px;
+                background: #f8f9fa;
+                border-radius: 8px;
+                border-left: 4px solid #667eea;
+                padding: 12px;
+            }
+
+            .history-table tr:hover {
+                background: #f8f9fa;
+            }
+
+            .history-table td {
+                padding: 5px 0;
+                border: none;
+                text-align: left;
+                position: relative;
+                padding-left: 50%;
+            }
+
+            .history-table td:before {
+                content: attr(data-label);
+                position: absolute;
+                left: 0;
+                width: 45%;
+                padding-right: 10px;
+                font-weight: bold;
+                color: #666;
+            }
+
+            .history-table td:first-child:before {
+                content: "食物: ";
+            }
+
+            .history-table td:nth-child(2):before {
+                content: "时间: ";
+            }
+
+            .history-table td:last-child:before {
+                content: "操作: ";
+            }
+
+            .history-table td:last-child {
+                padding-top: 10px;
+                padding-left: 0;
+            }
+
+            .date-group {
+                margin-bottom: 15px;
+            }
+
+            .date-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: stretch;
+            }
+
+            .date-header h3 {
+                font-size: 1.1em;
+            }
+
+            .date-header button {
+                width: 100%;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+
+            .modal-header h3 {
+                font-size: 1.2em;
+            }
+
+            .form-group label {
+                font-size: 0.95em;
+            }
+
+            .form-group input {
+                min-height: 44px;
+            }
+
+            .btn {
+                min-height: 44px;
+            }
+
+            .hint-text {
+                font-size: 0.85em;
+            }
+        }
+
+        /* 平板端适配 (768px-1023px) */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 2.2em;
+            }
+
+            .panel {
+                padding: 25px;
+            }
+
+            .food-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .history-table th,
+            .history-table td {
+                padding: 10px;
+                font-size: 0.95em;
+            }
+        }
+
+        /* 触摸设备优化 */
+        @media (hover: none) and (pointer: coarse) {
+            .food-item:active {
+                border-color: #667eea;
+                background: #e9ecef;
+                transform: translateY(-2px);
+                box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+            }
+
+            .btn-primary:active {
+                background: #5568d3;
+            }
+
+            .btn-success:active {
+                background: #218838;
+            }
+
+            .btn-danger:active {
+                background: #c82333;
+            }
+
+            .btn-secondary:active {
+                background: #5a6268;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 后台管理</h1>
+
+        <div class="nav">
+            <a href="/">← 返回抽奖页面</a>
+            <div>
+                <button onclick="showChangePasswordModal()">修改密码</button>
+                <button onclick="logout()">退出登录</button>
+            </div>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <!-- 食物管理 -->
+        <div class="panel">
+            <h2>🍔 食物管理</h2>
+
+            <div class="add-food-form">
+                <input type="text" id="newFoodInput" placeholder="输入新食物名称" />
+                <button class="btn btn-primary" onclick="addFood()">添加食物</button>
+            </div>
+
+            <div class="food-list" id="foodList"></div>
+            <div class="hint-text">💡 提示：双击食物名称可以编辑或删除</div>
+        </div>
+
+        <!-- 历史记录管理 -->
+        <div class="panel">
+            <h2>📜 历史记录管理</h2>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <!-- 修改密码模态框 -->
+    <div id="changePasswordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🔑 修改密码</h3>
+                <button class="modal-close" onclick="closeChangePasswordModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm" onsubmit="handleChangePassword(event)">
+                    <div class="form-group">
+                        <label for="oldPassword">原密码</label>
+                        <input type="password" id="oldPassword" name="oldPassword" required autocomplete="current-password">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newPassword">新密码</label>
+                        <input type="password" id="newPassword" name="newPassword" required minlength="6" autocomplete="new-password">
+                        <div class="password-hint">密码长度至少6位</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">确认新密码</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required minlength="6" autocomplete="new-password">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeChangePasswordModal()">取消</button>
+                <button class="btn btn-primary" onclick="document.getElementById('changePasswordForm').requestSubmit()">确认修改</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 处理API错误
+        function handleApiError(response, data) {
+            if (response.status === 401 && data.redirect) {
+                // 未登录，跳转到登录页
+                window.location.href = data.redirect;
+                return true;
+            }
+            return false;
+        }
+
+        // 退出登录
+        async function logout() {
+            if (!confirm('确定要退出登录吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/admin/logout', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    window.location.href = '/admin/login';
+                } else {
+                    showMessage('退出失败', 'error');
+                }
+            } catch (error) {
+                showMessage('退出失败', 'error');
+            }
+        }
+
+        // 显示修改密码模态框
+        function showChangePasswordModal() {
+            document.getElementById('changePasswordModal').classList.add('show');
+            document.getElementById('oldPassword').focus();
+        }
+
+        // 关闭修改密码模态框
+        function closeChangePasswordModal() {
+            document.getElementById('changePasswordModal').classList.remove('show');
+            document.getElementById('changePasswordForm').reset();
+        }
+
+        // 处理修改密码
+        async function handleChangePassword(event) {
+            event.preventDefault();
+
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (newPassword !== confirmPassword) {
+                showMessage('两次输入的新密码不一致', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/admin/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        old_password: oldPassword,
+                        new_password: newPassword
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('密码修改成功');
+                    closeChangePasswordModal();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('修改失败，请重试', 'error');
+            }
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('changePasswordModal');
+            if (event.target === modal) {
+                closeChangePasswordModal();
+            }
+        }
+
+        // 显示消息
+        function showMessage(text, type = 'success') {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message ${type} show`;
+            setTimeout(() => {
+                message.classList.remove('show');
+            }, 3000);
+        }
+
+        // 加载食物列表
+        async function loadFoods() {
+            try {
+                const response = await fetch('/api/admin/foods');
+                const data = await response.json();
+
+                if (handleApiError(response, data)) return;
+
+                const list = document.getElementById('foodList');
+                list.innerHTML = '';
+
+                data.foods.forEach(food => {
+                    const div = document.createElement('div');
+                    div.className = 'food-item';
+                    div.id = `food-${food.id}`;
+                    div.setAttribute('data-id', food.id);
+                    div.setAttribute('data-name', food.name);
+                    div.innerHTML = `<div class="food-name">${food.name}</div>`;
+
+                    // 添加双击事件
+                    div.addEventListener('dblclick', () => enterEditMode(food.id, food.name));
+
+                    list.appendChild(div);
+                });
+            } catch (error) {
+                showMessage('加载食物列表失败', 'error');
+            }
+        }
+
+        // 进入编辑模式
+        function enterEditMode(id, name) {
+            const item = document.getElementById(`food-${id}`);
+            if (item.classList.contains('editing')) return;
+
+            item.classList.add('editing');
+            item.innerHTML = `
+                <input type="text" value="${name}" id="input-${id}" autofocus />
+                <div class="actions">
+                    <button class="btn btn-success btn-small" onclick="saveFood(${id})">保存</button>
+                    <button class="btn btn-danger btn-small" onclick="deleteFood(${id}, '${name}')">删除</button>
+                    <button class="btn btn-secondary btn-small" onclick="loadFoods()">取消</button>
+                </div>
+            `;
+
+            // 聚焦并选中输入框
+            const input = document.getElementById(`input-${id}`);
+            input.focus();
+            input.select();
+
+            // 回车保存，ESC取消
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    saveFood(id);
+                } else if (e.key === 'Escape') {
+                    loadFoods();
+                }
+            });
+        }
+
+        // 添加食物
+        async function addFood() {
+            const input = document.getElementById('newFoodInput');
+            const name = input.value.trim();
+
+            if (!name) {
+                showMessage('请输入食物名称', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/admin/foods', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('添加成功');
+                    input.value = '';
+                    await loadFoods();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('添加失败', 'error');
+            }
+        }
+
+        // 保存食物
+        async function saveFood(id) {
+            const input = document.getElementById(`input-${id}`);
+            const name = input.value.trim();
+
+            if (!name) {
+                showMessage('食物名称不能为空', 'error');
+                input.focus();
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/foods/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('更新成功');
+                    await loadFoods();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('更新失败', 'error');
+            }
+        }
+
+        // 删除食物
+        async function deleteFood(id, name) {
+            if (!confirm(`确定要删除"${name}"吗？`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/foods/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('删除成功');
+                    await loadFoods();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('删除失败', 'error');
+            }
+        }
+
+        // 加载历史记录
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/admin/history');
+                const data = await response.json();
+
+                const list = document.getElementById('historyList');
+                list.innerHTML = '';
+
+                if (data.history.length === 0) {
+                    list.innerHTML = '<p style="text-align: center; color: #999;">暂无记录</p>';
+                    return;
+                }
+
+                // 按日期分组
+                const grouped = {};
+                data.history.forEach(item => {
+                    if (!grouped[item.date]) {
+                        grouped[item.date] = [];
+                    }
+                    grouped[item.date].push(item);
+                });
+
+                // 渲染分组
+                Object.keys(grouped).forEach(date => {
+                    const group = document.createElement('div');
+                    group.className = 'date-group';
+
+                    const header = document.createElement('div');
+                    header.className = 'date-header';
+                    header.innerHTML = `
+                        <h3>${date}</h3>
+                        <button class="btn btn-danger btn-small" onclick="deleteHistoryByDate('${date}')">删除该日期所有记录</button>
+                    `;
+                    group.appendChild(header);
+
+                    const table = document.createElement('table');
+                    table.className = 'history-table';
+                    table.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>食物</th>
+                                <th>时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${grouped[date].map(item => `
+                                <tr>
+                                    <td><strong>${item.food}</strong></td>
+                                    <td>${item.time}</td>
+                                    <td>
+                                        <button class="btn btn-danger btn-small" onclick="deleteHistoryById(${item.id})">删除</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    `;
+                    group.appendChild(table);
+
+                    list.appendChild(group);
+                });
+            } catch (error) {
+                showMessage('加载历史记录失败', 'error');
+            }
+        }
+
+        // 按日期删除历史记录
+        async function deleteHistoryByDate(date) {
+            if (!confirm(`确定要删除 ${date} 的所有记录吗？`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/history/${date}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage(data.message);
+                    await loadHistory();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('删除失败', 'error');
+            }
+        }
+
+        // 按ID删除历史记录
+        async function deleteHistoryById(id) {
+            if (!confirm('确定要删除这条记录吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/history/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('删除成功');
+                    await loadHistory();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('删除失败', 'error');
+            }
+        }
+
+        // 回车添加食物
+        document.getElementById('newFoodInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addFood();
+            }
+        });
+
+        // 页面加载完成后初始化
+        window.onload = () => {
+            loadFoods();
+            loadHistory();
+        };
+    </script>
+</body>
+</html>

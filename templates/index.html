@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天吃什么？</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .slot-machine {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .foods-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .food-item {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f5f5;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            cursor: default;
+        }
+
+        .food-item.active {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border-color: #ff6b6b;
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.5);
+        }
+
+        .food-item.disabled {
+            opacity: 0.3;
+            text-decoration: line-through;
+        }
+
+        .controls {
+            text-align: center;
+        }
+
+        .btn {
+            padding: 15px 50px;
+            font-size: 1.3em;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+        }
+
+        .btn-start:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-start:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .history {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .history h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .history-list {
+            list-style: none;
+        }
+
+        .history-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item .food {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .history-item .date {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .today-info {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 10px;
+            color: #856404;
+            font-weight: bold;
+        }
+
+        /* 手机端适配 (≤767px) */
+        @media (max-width: 767px) {
+            body {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 20px;
+            }
+
+            .slot-machine {
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+
+            .foods-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+
+            .food-item {
+                font-size: 1em;
+            }
+
+            .btn {
+                padding: 12px 30px;
+                font-size: 1.1em;
+                min-height: 44px;
+            }
+
+            .result {
+                font-size: 1em;
+                padding: 12px;
+            }
+
+            .history {
+                padding: 20px;
+            }
+
+            .history h2 {
+                font-size: 1.3em;
+                margin-bottom: 15px;
+            }
+
+            .history-item {
+                padding: 10px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .history-item .food {
+                font-size: 1em;
+            }
+
+            .history-item .date {
+                font-size: 0.85em;
+            }
+
+            .today-info {
+                padding: 12px;
+                font-size: 0.9em;
+            }
+        }
+
+        /* 平板端适配 (768px-1023px) */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 2.2em;
+                margin-bottom: 25px;
+            }
+
+            .slot-machine {
+                padding: 30px;
+                margin-bottom: 25px;
+            }
+
+            .foods-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+                margin-bottom: 25px;
+            }
+
+            .food-item {
+                font-size: 1.1em;
+            }
+
+            .btn {
+                font-size: 1.2em;
+            }
+
+            .history {
+                padding: 25px;
+            }
+        }
+
+        /* 触摸设备优化 */
+        @media (hover: none) and (pointer: coarse) {
+            .btn-start:active:not(:disabled) {
+                transform: translateY(-2px);
+                box-shadow: 0 7px 20px rgba(255, 107, 107, 0.4);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎰 今天吃什么？</h1>
+
+        <div class="slot-machine">
+            <div id="todayInfo" class="today-info" style="display: none;"></div>
+
+            <div class="foods-grid" id="foodsGrid"></div>
+
+            <div class="controls">
+                <button class="btn btn-start" id="startBtn" onclick="startDraw()">开始抽奖</button>
+                <div id="result" class="result" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div class="history">
+            <h2>📜 历史记录</h2>
+            <ul class="history-list" id="historyList"></ul>
+        </div>
+    </div>
+
+    <script>
+        let foods = [];
+        let todayFood = null;
+        let weekFoods = [];
+        let isDrawing = false;
+        let currentIndex = 0;
+        let animationInterval = null;
+
+        // 初始化
+        async function init() {
+            await loadFoods();
+            await loadHistory();
+        }
+
+        // 加载食物列表
+        async function loadFoods() {
+            try {
+                const response = await fetch('/api/foods');
+                const data = await response.json();
+                foods = data.foods;
+                todayFood = data.today_food;
+                weekFoods = data.week_foods || [];
+
+                renderFoods();
+                updateTodayInfo();
+            } catch (error) {
+                console.error('加载食物列表失败:', error);
+            }
+        }
+
+        // 渲染食物网格
+        function renderFoods() {
+            const grid = document.getElementById('foodsGrid');
+            grid.innerHTML = '';
+
+            foods.forEach((food, index) => {
+                const div = document.createElement('div');
+                div.className = 'food-item';
+                div.id = `food-${index}`;
+                div.textContent = food;
+
+                // 本周已抽的食物标记为禁用
+                if (weekFoods.includes(food)) {
+                    div.classList.add('disabled');
+                }
+
+                grid.appendChild(div);
+            });
+        }
+
+        // 更新今日信息
+        function updateTodayInfo() {
+            const info = document.getElementById('todayInfo');
+            const startBtn = document.getElementById('startBtn');
+
+            if (todayFood) {
+                info.textContent = `今天已经抽过了：${todayFood}`;
+                info.style.display = 'block';
+                startBtn.disabled = true;
+            } else if (weekFoods.length > 0) {
+                info.textContent = `本周已抽：${weekFoods.join('、')}`;
+                info.style.display = 'block';
+                startBtn.disabled = false;
+            } else {
+                info.style.display = 'none';
+                startBtn.disabled = false;
+            }
+        }
+
+        // 开始抽奖
+        async function startDraw() {
+            if (isDrawing || todayFood) return;
+
+            isDrawing = true;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('result').style.display = 'none';
+
+            try {
+                const response = await fetch('/api/draw', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // 开始动画
+                    await animateDraw(data.index);
+                    showResult(data.food, true);
+                    todayFood = data.food;
+                    updateTodayInfo();
+                    await loadHistory();
+                } else {
+                    showResult(data.message, false);
+                }
+            } catch (error) {
+                showResult('抽奖失败，请重试', false);
+            } finally {
+                isDrawing = false;
+            }
+        }
+
+        // 抽奖动画
+        function animateDraw(targetIndex) {
+            return new Promise((resolve) => {
+                let currentRound = 0;
+                const totalRounds = 3;
+                let stepCount = 0;
+                // 修正：需要多走一步才能停在目标位置
+                const totalSteps = totalRounds * foods.length + targetIndex + 1;
+
+                currentIndex = 0;
+
+                function step() {
+                    // 清除上一个高亮
+                    document.querySelectorAll('.food-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+
+                    // 高亮当前项
+                    const currentItem = document.getElementById(`food-${currentIndex}`);
+                    if (currentItem && !currentItem.classList.contains('disabled')) {
+                        currentItem.classList.add('active');
+                    }
+
+                    stepCount++;
+
+                    // 到达目标位置
+                    if (stepCount >= totalSteps) {
+                        setTimeout(() => {
+                            resolve();
+                        }, 500);
+                        return;
+                    }
+
+                    currentIndex = (currentIndex + 1) % foods.length;
+
+                    // 完成一圈
+                    if (currentIndex === 0) {
+                        currentRound++;
+                    }
+
+                    // 计算下一步的延迟时间（越来越慢）
+                    let delay = 80;
+                    if (stepCount > totalSteps - 10) {
+                        delay = 80 + (totalSteps - stepCount) * 30;
+                    } else if (currentRound >= totalRounds - 1) {
+                        delay = 120;
+                    }
+
+                    setTimeout(step, delay);
+                }
+
+                step();
+            });
+        }
+
+        // 显示结果
+        function showResult(message, isSuccess) {
+            const result = document.getElementById('result');
+            result.textContent = isSuccess ? `🎉 恭喜！今天吃：${message} (不去是狗)` : message;
+            result.className = `result ${isSuccess ? 'success' : 'error'}`;
+            result.style.display = 'block';
+
+            if (!isSuccess) {
+                document.getElementById('startBtn').disabled = false;
+            }
+        }
+
+        // 加载历史记录
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/history');
+                const data = await response.json();
+
+                const list = document.getElementById('historyList');
+                list.innerHTML = '';
+
+                if (data.history.length === 0) {
+                    list.innerHTML = '<li class="history-item">暂无记录</li>';
+                    return;
+                }
+
+                data.history.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'history-item';
+                    li.innerHTML = `
+                        <span class="food">${item.food}</span>
+                        <span class="date">${item.date}</span>
+                    `;
+                    list.appendChild(li);
+                });
+            } catch (error) {
+                console.error('加载历史记录失败:', error);
+            }
+        }
+
+        // 页面加载完成后初始化
+        window.onload = init;
+    </script>
+</body>
+</html>
